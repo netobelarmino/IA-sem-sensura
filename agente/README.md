@@ -70,7 +70,7 @@ Para a Venice direto, troque também `AI_BASE_URL` e a chave — está comentado
 
 ## Custo estimado
 
-Você paga por uso, direto ao provedor. No GLM 5.3 Flash (~US$ 0,074 entrada / US$ 0,24 saída por milhão de tokens),
+Você paga por uso, direto ao provedor. No Venice (padrão, Neto já tem crédito) — GLM 5.3 Flash como alternativa assertiva (~US$ 0,074 entrada / US$ 0,24 saída por milhão de tokens),
 uma tarefa típica de
 agente — ler alguns arquivos, escrever código, rodar teste — gasta da ordem de
 **centavos de dólar**. Tarefa longa, com muitos passos e arquivos grandes, gasta mais,
