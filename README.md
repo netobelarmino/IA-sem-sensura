@@ -31,7 +31,7 @@ Edite o arquivo `.env` e preencha:
 |---|---|
 | `SESSION_SECRET` | Uma frase longa e aleatória, inventada por você |
 | `ADMIN_EMAIL` | Seu e-mail — só ele vê a tela Admin |
-| `AI_API_KEY` | Chave da sua conta na AI/ML API (https://aimlapi.com), com pouco crédito para começar |
+| `AI_API_KEY` | Chave da AI/ML API (https://aimlapi.com, recarga mínima US$ 20) ou da OpenRouter (https://openrouter.ai, recarga mínima US$ 5 — alternativa mais barata, ver bloco comentado no `.env.example`) |
 | `PUSHINPAY_TOKEN` | Token da PushinPay (só se for vender) |
 | `PUSHINPAY_WEBHOOK_SECRET` | Um segredo inventado por você; configure o mesmo valor como cabeçalho personalizado `x-webhook-secret` no painel da PushinPay |
 | `APP_URL` | Endereço público do site (na VPS: `https://seu-dominio`) |
