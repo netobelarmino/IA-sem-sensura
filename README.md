@@ -92,3 +92,11 @@ Provam: cota grátis barrando e assinante usando; pagamento repetido sem somar d
 - Troque os textos provisórios em `content/termos.md` e `content/privacidade.md` pelos seus, revisados (LGPD). A privacidade precisa citar que as mensagens vão ao provedor de IA — o Admin avisa se não citar.
 - O aviso obrigatório da PushinPay (cláusula 4.10) já aparece na página de venda e antes do pagamento.
 - "Sem censura" não é "vale tudo": você responde pelo que coloca no ar.
+
+## Agente pessoal (pasta `agente/`)
+
+Separado do site de chat: um agente que roda **no seu computador**, conversa em
+português e age — lê, escreve e edita arquivos e roda comandos em ciclo, com o
+modelo que você escolher (Venice, OpenRouter ou outro compatível com OpenAI).
+É ferramenta sua, sem moderação; o site para vender continua com a dele.
+Como instalar, rodar e trocar de modelo: [agente/README.md](agente/README.md).
