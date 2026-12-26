@@ -1,0 +1,1 @@
+{"dependencies":{"argon2":"^0.41.1","better-sqlite3":"^11.8.1","express":"^4.21.2"},"description":"SaaS de chat com IA (somente texto), assinatura via PIX","engines":{"node":">=22"},"name":"ia-sem-frescura","private":true,"scripts":{"start":"node src/server.js","test":"node --test test/*.test.js"},"version":"1.0.0"}
