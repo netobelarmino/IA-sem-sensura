@@ -66,3 +66,18 @@ test('confirmação recusada impede o comando', async () => {
   await runAgent({ pedido: 'rode o comando', config: { ...config, autoApprove: false }, cwd, fetchFn, confirmar: async () => false, log: () => {} });
   assert.equal(fs.existsSync(path.join(cwd, 'nao-deve-existir.txt')), false);
 });
+
+test('confirmação obrigatória: escrita dentro da pasta também pede aprovação', async () => {
+  const cwd = pastaTemp();
+  const roteiro = [
+    { role: 'assistant', content: null, tool_calls: [chamada('1', 'escrever_arquivo', { caminho: 'novo.txt', conteudo: 'oi' })] },
+    { role: 'assistant', content: 'Ok, não escrevi.' },
+  ];
+  let i = 0; const pedidos = [];
+  const fetchFn = async () => respostaApi(roteiro[i++]);
+  await runAgent({ pedido: 'crie novo.txt', config: { ...config, autoApprove: false }, cwd, fetchFn,
+    confirmar: async (descricao) => { pedidos.push(descricao); return false; }, log: () => {} });
+  assert.equal(fs.existsSync(path.join(cwd, 'novo.txt')), false);
+  assert.match(pedidos[0], /novo\.txt/);
+  assert.match(pedidos[0], /oi/); // prévia do conteúdo mostrada antes de aprovar
+});

@@ -17,7 +17,7 @@ cd IA-sem-sensura
 cp agente/.env.example agente/.env   # no Windows: copy agente\.env.example agente\.env
 ```
 
-Abra `agente/.env` e preencha **a sua chave** (Venice, que você já tem, ou OpenRouter).
+Abra `agente/.env` e preencha **a sua chave da OpenRouter** (recarga mínima US$ 5).
 Nunca cole a chave no chat, em print ou em grupo. O `.env` está no `.gitignore` e não
 sobe para o GitHub.
 
@@ -40,37 +40,38 @@ O histórico fica salvo em `agente/.historico.json` (fora do Git).
 
 ## Confirmação (você no controle)
 
-Por padrão (`AGENT_AUTO_APPROVE=false`), antes de **rodar comando no terminal** e de
-**escrever fora da pasta atual**, o agente mostra o que vai fazer e espera você apertar
-Enter (digite `n` para recusar). Escrita dentro da pasta do projeto ele faz direto,
-mostrando cada ação na tela.
+Por padrão (`AGENT_AUTO_APPROVE=false`), **antes de qualquer ação que altere algo** —
+escrever arquivo, editar arquivo ou rodar comando — o agente mostra exatamente o que
+vai fazer (o arquivo e uma prévia da mudança, ou o comando completo) e espera você
+aprovar com `s` ou recusar com `n`. **Leitura** (listar, ler, buscar) é automática,
+porque não altera nada.
 
-Se quiser que ele execute tudo sem perguntar, ponha `AGENT_AUTO_APPROVE=true` no `.env`.
-**Aviso honesto:** o agente executa comandos de verdade no seu computador. Revise o que
-ele propõe, trabalhe com Git (commit antes de pedir mudança grande) e tenha backup do
-que importa. Um comando errado apaga arquivo de verdade.
+Se um dia quiser que ele execute tudo sem perguntar, ponha `AGENT_AUTO_APPROVE=true`
+no `.env`. **Aviso honesto:** o agente executa comandos de verdade no seu computador.
+Revise o que ele propõe, trabalhe com Git (commit antes de pedir mudança grande) e
+tenha backup do que importa. Um comando errado apaga arquivo de verdade.
 
-## Trocar de modelo
+## Modelos: qual usar
 
-É só mudar três linhas no `agente/.env`: `AI_BASE_URL`, `AI_API_KEY` e `AI_MODEL`.
-Funciona com qualquer API compatível com OpenAI. Já vêm prontos no `.env.example`:
+O padrão já vem o mais assertivo dos baratos para programar. Preços aproximados de
+dezembro de 2026, por milhão de tokens — **preço muda; confira na
+[OpenRouter](https://openrouter.ai) antes de recarregar.**
 
-| Provedor | Recarga mínima | Modelo sugerido |
-|---|---|---|
-| Venice (você já tem conta) | — | `venice-uncensored-1-2` |
-| OpenRouter | US$ 5 | `cognitivecomputations/dolphin-mistral-24b-venice-edition` |
+| Modelo | Entrada | Saída | Para que serve |
+|---|---|---|---|
+| `z-ai/glm-5.3-flash` **(padrão)** | ~US$ 0,074 | ~US$ 0,24 | Agente de código: feito para isso, contexto de 1M. Use este. |
+| `qwen/qwen3-coder` | ~US$ 0,30 | ~US$ 1,00 | Agentic coding forte, quando o GLM não der conta. |
+| `deepseek/deepseek-v4.1-flash` | bem barato | bem barato | Tarefa simples e conversa do dia a dia. |
+| Venice Uncensored | ~US$ 0,10 | ~US$ 0,45 | Conversa solta, sem trava. **Fraco em código** — erra e perde o fio. |
 
-**Limite honesto do modelo uncensored para código:** ele conversa solto, mas é um
-modelo pequeno (24B) e fraco em programação e em usar ferramentas — erra mais, perde o
-fio em tarefa longa e às vezes não segue o formato de ação (o agente tem um modo de
-reserva em JSON para isso, mas não faz milagre). Para programar sério, troque no `.env`
-por um modelo forte e barato em código na OpenRouter e volte para o uncensored quando
-quiser conversa livre. O agente é o mesmo; quem muda é o cérebro.
+Trocar é mudar a linha `AI_MODEL` no `agente/.env` (mesma chave da OpenRouter).
+Para a Venice direto, troque também `AI_BASE_URL` e a chave — está comentado no
+`.env.example`. O agente é o mesmo; quem muda é o cérebro.
 
 ## Custo estimado
 
-Você paga por uso, direto ao provedor. No modelo Venice Uncensored via OpenRouter
-(US$ 0,10 por milhão de tokens de entrada, US$ 0,45 de saída), uma tarefa típica de
+Você paga por uso, direto ao provedor. No GLM 5.3 Flash (~US$ 0,074 entrada / US$ 0,24 saída por milhão de tokens),
+uma tarefa típica de
 agente — ler alguns arquivos, escrever código, rodar teste — gasta da ordem de
 **centavos de dólar**. Tarefa longa, com muitos passos e arquivos grandes, gasta mais,
 porque a cada passo o histórico inteiro volta para o modelo. O limite de passos

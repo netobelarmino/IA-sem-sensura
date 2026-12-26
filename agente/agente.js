@@ -22,9 +22,9 @@ carregarEnv(path.join(AGENTE_DIR, '.env'));
 
 function configPadrao() {
   return {
-    baseUrl: (process.env.AI_BASE_URL || 'https://api.venice.ai/api/v1').replace(/\/$/, ''),
+    baseUrl: (process.env.AI_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/$/, ''),
     apiKey: process.env.AI_API_KEY || '',
-    modelo: process.env.AI_MODEL || 'venice-uncensored-1-2',
+    modelo: process.env.AI_MODEL || 'z-ai/glm-5.3-flash',
     maxPassos: parseInt(process.env.AGENT_MAX_STEPS || '30', 10),
     autoApprove: String(process.env.AGENT_AUTO_APPROVE || '').toLowerCase() === 'true',
     timeoutComandoMs: parseInt(process.env.AGENT_COMMAND_TIMEOUT_MS || '120000', 10),
@@ -60,8 +60,12 @@ async function executarFerramenta(nome, args, ctx) {
     if (nome === 'ler_arquivo') return truncar(fs.readFileSync(resolver(args.caminho), 'utf8'));
     if (nome === 'escrever_arquivo' || nome === 'editar_arquivo') {
       const alvo = resolver(args.caminho);
-      if (!dentroDaPasta(cwd, alvo) && !config.autoApprove) {
-        if (!(await confirmar(`Escrever FORA da pasta atual: ${alvo}`))) return 'Usuário recusou a escrita fora da pasta.';
+      if (!config.autoApprove) {
+        const fora = dentroDaPasta(cwd, alvo) ? '' : ' (FORA da pasta atual)';
+        const detalhe = nome === 'escrever_arquivo'
+          ? `${fs.existsSync(alvo) ? 'Sobrescrever' : 'Criar'} arquivo${fora}: ${args.caminho} (${(args.conteudo || '').length} caracteres)\n--- início do conteúdo ---\n${truncar(args.conteudo || '', 600)}\n--- fim da prévia ---`
+          : `Editar arquivo${fora}: ${args.caminho}\n- trocar: ${truncar(args.trecho_antigo, 300)}\n- por:    ${truncar(args.trecho_novo, 300)}`;
+        if (!(await confirmar(detalhe))) return 'Usuário recusou esta alteração. Não insista nela; pergunte o que ele prefere ou siga para outra parte do pedido.';
       }
       fs.mkdirSync(path.dirname(alvo), { recursive: true });
       if (nome === 'escrever_arquivo') { fs.writeFileSync(alvo, args.conteudo ?? ''); return `Arquivo escrito: ${args.caminho} (${(args.conteudo || '').length} caracteres)`; }
@@ -71,7 +75,7 @@ async function executarFerramenta(nome, args, ctx) {
       return `Arquivo editado: ${args.caminho}`;
     }
     if (nome === 'rodar_comando') {
-      if (!config.autoApprove && !(await confirmar(`Rodar comando: ${args.comando}`))) return 'Usuário recusou o comando.';
+      if (!config.autoApprove && !(await confirmar(`Rodar comando no terminal:\n  ${args.comando}`))) return 'Usuário recusou o comando. Não insista nele; pergunte o que ele prefere ou siga para outra parte do pedido.';
       return await new Promise((resolve) => {
         exec(args.comando, { cwd, timeout: config.timeoutComandoMs, maxBuffer: 1024 * 1024 }, (erro, stdout, stderr) => {
           resolve(truncar(`código de saída: ${erro ? (erro.code ?? 1) : 0}\n${stdout || ''}${stderr ? '\n[stderr]\n' + stderr : ''}`));
@@ -207,8 +211,8 @@ async function main() {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const perguntar = (q) => new Promise((r) => rl.question(q, r));
   const confirmar = async (descricao) => {
-    const r = await perguntar(`\n⚠ ${descricao}\nEnter para aprovar, "n" para recusar: `);
-    return r.trim().toLowerCase() !== 'n';
+    const r = await perguntar(`\n⚠ O agente quer fazer isto:\n${descricao}\nAprova? (s/n): `);
+    return ['s','sim','y'].includes(r.trim().toLowerCase());
   };
   console.log(`Agente pronto. Modelo: ${config.modelo} | Pasta: ${process.cwd()}`);
   console.log('Digite o pedido em português. Comandos: "limpar" (nova conversa), "sair".');
